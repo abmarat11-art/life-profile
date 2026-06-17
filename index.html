@@ -5,743 +5,236 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <title>Личный профиль — Кардинал</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg: #0f0f13;
-      --surface: #1a1a22;
-      --surface2: #24242f;
-      --accent: #7c6aff;
-      --accent2: #a855f7;
-      --text: #e8e8f0;
-      --muted: #8888a8;
-      --border: #2d2d3a;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-    }
-    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; line-height: 1.6; }
-    .container { max-width: 700px; margin: 0 auto; padding: 0 16px; }
-    .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 0; position: sticky; top: 0; z-index: 100; }
-    .header-inner { display: flex; align-items: center; gap: 12px; }
-    .logo { width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
-    .header h1 { font-size: 15px; font-weight: 600; }
-    .header p { font-size: 12px; color: var(--muted); }
-    .progress-wrap { background: var(--surface2); border-radius: 4px; height: 4px; margin-top: 10px; overflow: hidden; }
-    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.4s ease; border-radius: 4px; }
-    .page { display: none; padding: 24px 0 60px; }
-    .page.active { display: block; }
-    .cover { text-align: center; padding: 50px 0; }
-    .cover-icon { font-size: 72px; margin-bottom: 20px; }
-    .cover h2 { font-size: 28px; font-weight: 800; margin-bottom: 12px; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-    .cover p { color: var(--muted); font-size: 15px; max-width: 480px; margin: 0 auto 28px; }
-    .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 36px; }
-    .badge { background: var(--surface2); border: 1px solid var(--border); padding: 5px 12px; border-radius: 20px; font-size: 13px; color: var(--muted); }
-    .section-header { margin-bottom: 22px; }
-    .section-tag { display: inline-block; background: rgba(124,106,255,0.15); color: var(--accent); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 4px 10px; border-radius: 4px; margin-bottom: 8px; }
-    .section-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
-    .section-desc { color: var(--muted); font-size: 14px; }
-    .qblock { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 10px; transition: border-color 0.2s; }
-    .qblock:focus-within { border-color: var(--accent); }
-    .q-text { font-size: 15px; margin-bottom: 14px; line-height: 1.5; }
-    .q-num { color: var(--accent); font-weight: 700; }
-    .scale-wrap { display: flex; gap: 8px; align-items: center; }
-    .scale-lbl { font-size: 11px; color: var(--muted); min-width: 64px; line-height: 1.3; }
-    .scale-lbl.r { text-align: right; }
-    .scale-opts { display: flex; flex: 1; gap: 6px; justify-content: space-between; }
-    .scale-opt input[type=radio] { display: none; }
-    .scale-opt label { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-    .sbtn { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: var(--muted); transition: all 0.15s; }
-    .sbtn:hover { border-color: var(--accent); color: var(--text); }
-    .scale-opt input:checked + label .sbtn { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .snum { font-size: 10px; color: var(--muted); }
-    .slider-val { text-align: center; font-size: 36px; font-weight: 800; color: var(--accent); margin: 4px 0 8px; }
-    .slider-lbls { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; }
-    input[type=range] { width: 100%; height: 6px; border-radius: 3px; background: var(--surface2); outline: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
-    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); cursor: pointer; box-shadow: 0 0 0 4px rgba(124,106,255,0.25); }
-    textarea { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: inherit; font-size: 14px; padding: 12px; resize: vertical; min-height: 72px; outline: none; transition: border-color 0.2s; line-height: 1.5; }
-    textarea:focus { border-color: var(--accent); }
-    textarea::placeholder { color: var(--muted); }
-    .radio-group { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-    .radio-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s; font-size: 14px; }
-    .radio-item:hover { border-color: var(--accent); }
-    .radio-item input[type=radio] { accent-color: var(--accent); width: 16px; height: 16px; }
-    .radio-item.selected { border-color: var(--accent); background: rgba(124,106,255,0.08); }
-    .radio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .check-group { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
-    .check-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s; font-size: 14px; }
-    .check-item:hover { border-color: var(--accent); }
-    .check-item input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
-    .check-item.selected { border-color: var(--accent); background: rgba(124,106,255,0.08); }
-    .divider { height: 1px; background: var(--border); margin: 18px 0; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 24px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
-    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; width: 100%; }
-    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
-    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); flex-shrink: 0; }
-    .btn-secondary:hover { border-color: var(--accent); }
-    .btn-group { display: flex; gap: 10px; margin-top: 24px; }
-    .res-section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
-    .res-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; }
-    .trait-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-    .trait-name { font-size: 14px; font-weight: 500; }
-    .trait-score { font-size: 13px; font-weight: 700; color: var(--accent); }
-    .bar-bg { height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
-    .bar-fill { height: 100%; border-radius: 4px; }
-    .copy-block { position: relative; margin-top: 8px; }
-    .copy-text { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 11px; font-family: 'SF Mono', Consolas, monospace; white-space: pre-wrap; word-break: break-all; color: var(--muted); max-height: 240px; overflow-y: auto; line-height: 1.5; }
-    .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .copy-btn:hover { opacity: 0.85; }
-    .tip { background: rgba(124,106,255,0.08); border: 1px solid rgba(124,106,255,0.3); border-radius: 10px; padding: 12px 16px; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
-    @media (max-width: 420px) {
-      .scale-lbl { display: none; }
-      .sbtn { width: 33px; height: 33px; font-size: 13px; }
-      .radio-grid { grid-template-columns: 1fr; }
-    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0f0f13;--surf:#1a1a22;--surf2:#24242f;--acc:#7c6aff;--acc2:#a855f7;--txt:#e8e8f0;--muted:#8888a8;--brd:#2d2d3a;--ok:#22c55e}
+    body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;line-height:1.6}
+    .wrap{max-width:680px;margin:0 auto;padding:0 16px}
+    .header{background:var(--surf);border-bottom:1px solid var(--brd);padding:14px 0;position:sticky;top:0;z-index:100}
+    .h-row{display:flex;align-items:center;gap:12px}
+    .logo{width:36px;height:36px;background:linear-gradient(135deg,var(--acc),var(--acc2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+    .h-title{font-size:15px;font-weight:600}
+    .h-sub{font-size:12px;color:var(--muted)}
+    .prog-wrap{height:4px;background:var(--surf2);border-radius:4px;margin-top:10px;overflow:hidden}
+    .prog-bar{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s;border-radius:4px}
+    .page{display:none;padding:24px 0 64px}
+    .page.active{display:block}
+    .cover{text-align:center;padding:52px 0}
+    .c-icon{font-size:72px;margin-bottom:20px}
+    .c-h{font-size:28px;font-weight:800;margin-bottom:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .c-p{color:var(--muted);font-size:15px;max-width:460px;margin:0 auto 24px}
+    .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
+    .badge{background:var(--surf2);border:1px solid var(--brd);padding:5px 12px;border-radius:20px;font-size:13px;color:var(--muted)}
+    .s-head{margin-bottom:22px}
+    .s-tag{display:inline-block;background:rgba(124,106,255,.15);color:var(--acc);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:4px 10px;border-radius:4px;margin-bottom:8px}
+    .s-title{font-size:22px;font-weight:700;margin-bottom:6px}
+    .s-desc{color:var(--muted);font-size:14px}
+    .qb{background:var(--surf);border:1px solid var(--brd);border-radius:14px;padding:18px;margin-bottom:10px;transition:border-color .2s}
+    .qb:focus-within{border-color:var(--acc)}
+    .qt{font-size:15px;margin-bottom:10px;line-height:1.5}
+    .qn{color:var(--acc);font-weight:700}
+    .qhint{font-size:12px;color:var(--muted);margin-bottom:10px;font-style:italic;line-height:1.4}
+    textarea{width:100%;background:var(--surf2);border:1px solid var(--brd);border-radius:10px;color:var(--txt);font-family:inherit;font-size:14px;padding:12px;resize:vertical;min-height:80px;outline:none;transition:border-color .2s;line-height:1.6}
+    textarea:focus{border-color:var(--acc)}
+    textarea::placeholder{color:var(--muted)}
+    .radio-g{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+    .ri{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surf2);border:1px solid var(--brd);border-radius:10px;cursor:pointer;font-size:14px;transition:all .2s}
+    .ri:hover{border-color:var(--acc)}
+    .ri input{accent-color:var(--acc);width:16px;height:16px;flex-shrink:0}
+    .ri.sel{border-color:var(--acc);background:rgba(124,106,255,.08)}
+    .check-g{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+    .ci{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surf2);border:1px solid var(--brd);border-radius:10px;cursor:pointer;font-size:14px;transition:all .2s}
+    .ci:hover{border-color:var(--acc)}
+    .ci input{accent-color:var(--acc);width:16px;height:16px;flex-shrink:0}
+    .ci.sel{border-color:var(--acc);background:rgba(124,106,255,.08)}
+    .divider{height:1px;background:var(--brd);margin:16px 0}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+    .btn-p{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;width:100%}
+    .btn-p:hover{opacity:.9;transform:translateY(-1px)}
+    .btn-s{background:var(--surf2);color:var(--txt);border:1px solid var(--brd);flex-shrink:0}
+    .btn-s:hover{border-color:var(--acc)}
+    .btn-g{display:flex;gap:10px;margin-top:22px}
+    .res-s{background:var(--surf);border:1px solid var(--brd);border-radius:14px;padding:18px;margin-bottom:14px}
+    .res-t{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+    .copy-wrap{position:relative;margin-top:8px}
+    .copy-pre{background:var(--surf2);border:1px solid var(--brd);border-radius:10px;padding:14px;font-size:11px;font-family:'SF Mono',Consolas,monospace;white-space:pre-wrap;word-break:break-all;color:var(--muted);max-height:260px;overflow-y:auto;line-height:1.5}
+    .copy-btn{position:absolute;top:8px;right:8px;background:var(--acc);color:#fff;border:none;border-radius:6px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer}
+    .tip{background:rgba(124,106,255,.08);border:1px solid rgba(124,106,255,.25);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+    .save-note{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
   </style>
 </head>
 <body>
-
-<div class="header">
-  <div class="container">
-    <div class="header-inner">
-      <div class="logo">♟</div>
-      <div>
-        <h1>Кардинал — Личный профиль Марата</h1>
-        <p id="progress-text">Начало · 0 из 66 вопросов</p>
-      </div>
-    </div>
-    <div class="progress-wrap">
-      <div class="progress-bar" id="prog-bar" style="width:0%"></div>
-    </div>
+<div class="header"><div class="wrap">
+  <div class="h-row">
+    <div class="logo">&#9820;</div>
+    <div><div class="h-title">Кардинал — Личный профиль</div><div class="h-sub" id="prog-txt">Начало</div></div>
   </div>
-</div>
+  <div class="prog-wrap"><div class="prog-bar" id="prog" style="width:0%"></div></div>
+</div></div>
 
-<div class="container">
+<div class="wrap">
 
-<!-- PAGE 0: Cover -->
-<div class="page active" id="page-0">
+<div class="page active" id="p0">
   <div class="cover">
-    <div class="cover-icon">♟</div>
-    <h2>Профиль личности и жизни</h2>
-    <p>66 вопросов на основе научных методик. Big Five, Колесо жизни, профориентация, здоровье, финансы. Результаты отправь мне — и я составлю персональную программу на месяц-два.</p>
+    <div class="c-icon">&#9820;</div>
+    <div class="c-h">Профиль Марата</div>
+    <p class="c-p">56 вопросов, всё текстом — без числовых шкал и шаблонов. Отвечай как думаешь, в свободной форме. Чем честнее — тем точнее будет программа.</p>
     <div class="badges">
-      <span class="badge">🧠 Big Five</span>
-      <span class="badge">⚖️ Колесо жизни</span>
-      <span class="badge">💼 Карьера</span>
-      <span class="badge">🏃 Здоровье</span>
-      <span class="badge">💰 Финансы</span>
-      <span class="badge">❤️ Отношения</span>
-      <span class="badge">🎯 Ценности</span>
+      <span class="badge">&#129504; Характер</span>
+      <span class="badge">&#9878; Сферы жизни</span>
+      <span class="badge">&#128188; Работа</span>
+      <span class="badge">&#127939; Здоровье</span>
+      <span class="badge">&#128176; Финансы</span>
+      <span class="badge">&#10084; Отношения</span>
+      <span class="badge">&#127919; Ценности</span>
     </div>
-    <p style="color:var(--muted);font-size:13px;margin-bottom:28px">~20–30 минут · Ответы никуда не отправляются автоматически</p>
-    <button class="btn btn-primary" style="max-width:300px;margin:0 auto" onclick="goTo(1)">Начать →</button>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:28px">~20–30 минут &middot; Можно заполнять в несколько заходов</p>
+    <button class="btn btn-p" style="max-width:280px;margin:0 auto" onclick="go(1)">Начать &#8594;</button>
   </div>
 </div>
 
-<!-- PAGE 1: Big Five – Openness & Conscientiousness -->
-<div class="page" id="page-1">
-  <div class="section-header">
-    <span class="section-tag">Блок 1 / 7 · Big Five личность</span>
-    <div class="section-title">Открытость и Добросовестность</div>
-    <div class="section-desc">Оцени насколько каждое утверждение описывает тебя. 1 = совсем не про меня, 5 = точно про меня.</div>
+<div class="page" id="p1">
+  <div class="s-head">
+    <span class="s-tag">Блок 1 / 7 &middot; Кто ты</span>
+    <div class="s-title">Личность и характер</div>
+    <div class="s-desc">Отвечай в свободной форме, как думаешь. Нет правильных ответов.</div>
   </div>
-
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">1.</span> У меня богатый словарный запас, мне нравится точно и ёмко выражать мысли</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q1"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">2.</span> Мне нравятся абстрактные идеи и философские вопросы — даже без практического применения</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q2"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">3.</span> Я замечаю красоту в вещах — в дизайне, архитектуре, природе, музыке</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q3"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">4.</span> Встретив новую идею или ситуацию — я хочу исследовать её, а не отмахнуться</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q4"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">5.</span> Я люблю пробовать новое — в еде, путешествиях, методах работы, хобби</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q5"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-
-  <div class="divider"></div>
-
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">6.</span> Я всегда готов к работе — план есть, материалы на месте, задачи не висят вечно</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q6"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">7.</span> Я уделяю внимание деталям и не люблю делать что-то «на отвяжись»</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q7"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">8.</span> Я выполняю задачи в срок и редко откладываю на потом</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q8"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">9.</span> Я следую системе в работе, расписанию и привычкам — это не напрягает, а помогает</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q9"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">10.</span> Я требователен к качеству своей работы — «достаточно хорошо» меня редко устраивает</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q10"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-
-  <div class="btn-group">
-    <button class="btn btn-secondary" onclick="goTo(0)">← Назад</button>
-    <button class="btn btn-primary" onclick="goTo(2)">Далее →</button>
-  </div>
+  <div class="qb"><div class="qt"><span class="qn">1.</span> Как бы три твоих близких друга описали тебя тремя словами? А ты сам себя — как бы описал?</div><div class="qhint">Можно с примерами — что они обычно говорят о тебе</div><textarea name="q1" placeholder="Друзья сказали бы: решительный, надёжный... Сам я бы добавил..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">2.</span> Что тебя по-настоящему увлекает? Когда ты последний раз терял счёт времени — и почему?</div><div class="qhint">Не что «должно» увлекать, а что реально затягивает</div><textarea name="q2" placeholder="Последний раз потерял время когда..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">3.</span> Как ты принимаешь решения — доверяешь интуиции или долго анализируешь? Как это обычно происходит?</div><div class="qhint">Вспомни последнее важное решение</div><textarea name="q3" placeholder="Обычно я сначала..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">4.</span> Как реагируешь на критику или провалы? Что происходит внутри, и как долго это держится?</div><textarea name="q4" placeholder="Когда что-то идёт не так или меня критикуют — я..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">5.</span> Тебе нужны люди чтобы зарядиться — или наоборот, нужно побыть одному? Как это в жизни выглядит?</div><textarea name="q5" placeholder="После насыщенного дня с людьми я чувствую..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">6.</span> Ты любишь порядок, план и структуру — или предпочитаешь гибкость и спонтанность?</div><div class="qhint">Как это работает у тебя на работе и дома?</div><textarea name="q6" placeholder="В работе я люблю когда... а дома..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">7.</span> Что тебя по-настоящему злит или раздражает — в людях, ситуациях? А что восхищает?</div><textarea name="q7" placeholder="Меня бесит когда... А восхищает..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">8.</span> Как справляешься со стрессом? Что происходит с тобой когда давление растёт?</div><textarea name="q8" placeholder="Когда всё навалилось — я..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">9.</span> Ты осторожный или готов рисковать? Вспомни последний раз когда пошёл на риск.</div><textarea name="q9" placeholder="В целом я скорее... Последний риск — это..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">10.</span> Какую черту характера считаешь главным преимуществом? А какую — главным ограничением?</div><textarea name="q10" placeholder="Моя сила — это... Но она же мешает когда..."></textarea></div>
+  <div class="btn-g"><button class="btn btn-s" onclick="go(0)">&#8592; Назад</button><button class="btn btn-p" onclick="go(2)">Далее &#8594;</button></div>
 </div>
 
-<!-- PAGE 2: Big Five – E, A, N -->
-<div class="page" id="page-2">
-  <div class="section-header">
-    <span class="section-tag">Блок 1 / 7 · Big Five (продолжение)</span>
-    <div class="section-title">Общение, Эмоции, Отношения</div>
-    <div class="section-desc">Оцени насколько каждое утверждение описывает тебя. 1 = не про меня, 5 = точно про меня.</div>
+<div class="page" id="p2">
+  <div class="s-head">
+    <span class="s-tag">Блок 2 / 7 &middot; Сферы жизни</span>
+    <div class="s-title">Как идут дела в разных областях</div>
+    <div class="s-desc">По каждой сфере — что хорошо, что плохо, что хочешь изменить. Коротко можно.</div>
   </div>
-
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">11.</span> Я нахожусь в центре внимания и мне от этого хорошо</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q11"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">12.</span> Мне легко разговаривать с самыми разными людьми — незнакомцами, клиентами, боссами</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q12"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">13.</span> После общения с людьми я скорее заряжаюсь, чем устаю</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q13"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">14.</span> Я часто первым начинаю разговор или знакомство</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q14"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">15.</span> Мне важно, чтобы людям рядом со мной было хорошо и комфортно</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q15"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-
-  <div class="divider"></div>
-
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">16.</span> Я избегаю конфликтов и предпочитаю найти компромисс, а не стоять на своём</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q16"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">17.</span> Мне легко поставить себя на место другого и понять его чувства</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q17"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-
-  <div class="divider"></div>
-
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">18.</span> Я часто беспокоюсь или нервничаю — даже когда внешних поводов нет</div>
-    <div class="scale-wrap"><div class="scale-lbl">Редко</div><div class="scale-opts" id="s-q18"></div><div class="scale-lbl r">Часто</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">19.</span> Моё настроение заметно зависит от обстоятельств — перепады бывают</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q19"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">20.</span> После стрессовых ситуаций я восстанавливаюсь быстро — не зависаю</div>
-    <div class="scale-wrap"><div class="scale-lbl">Не про меня</div><div class="scale-opts" id="s-q20"></div><div class="scale-lbl r">Точно про меня</div></div>
-  </div>
-
-  <div class="btn-group">
-    <button class="btn btn-secondary" onclick="goTo(1)">← Назад</button>
-    <button class="btn btn-primary" onclick="goTo(3)">Далее →</button>
-  </div>
+  <div class="qb"><div class="qt"><span class="qn">11.</span> &#128188; Карьера и работа — что сейчас работает хорошо, а что нет?</div><textarea name="q11" placeholder="Хорошо: ... Плохо: ..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">12.</span> &#128176; Финансы — как оцениваешь финансовое положение и куда хочешь прийти?</div><textarea name="q12" placeholder="Сейчас: ... Хочу: ..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">13.</span> &#127939; Физическое здоровье — что беспокоит, что хорошо, что хочется улучшить?</div><textarea name="q13" placeholder="Проблемы: ... Хочу изменить: ..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">14.</span> &#9889; Энергия и самочувствие — как часто есть силы на то что хочется? Когда их нет?</div><textarea name="q14" placeholder="Обычно к вечеру... По утрам..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">15.</span> &#10084; Семья и партнёр — опиши отношения с Кариной: что ценишь, что хочется улучшить?</div><textarea name="q15" placeholder="Ценю: ... Хочу улучшить: ..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">16.</span> &#128101; Друзья и социум — насколько доволен окружением и качеством общения?</div><textarea name="q16" placeholder="Мой круг сейчас... Чего не хватает..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">17.</span> &#128218; Личный рост — учишься ли чему-то сейчас? Есть ощущение движения вперёд?</div><textarea name="q17" placeholder="Сейчас развиваю... Чего не хватает..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">18.</span> &#127918; Отдых и удовольствия — как ты отдыхаешь? Есть место настоящему кайфу?</div><textarea name="q18" placeholder="Отдыхаю обычно... Настоящий кайф — это..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">19.</span> &#127968; Быт и окружение — как оцениваешь своё жизненное пространство, рабочее место?</div><textarea name="q19" placeholder="Дома у меня... Рабочее место..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">20.</span> &#127919; Смысл и предназначение — есть ощущение что делаешь что-то важное? Или чего-то не хватает?</div><textarea name="q20" placeholder="Ощущение смысла есть / нет потому что..."></textarea></div>
+  <div class="btn-g"><button class="btn btn-s" onclick="go(1)">&#8592; Назад</button><button class="btn btn-p" onclick="go(3)">Далее &#8594;</button></div>
 </div>
 
-<!-- PAGE 3: Wheel of Life -->
-<div class="page" id="page-3">
-  <div class="section-header">
-    <span class="section-tag">Блок 2 / 7 · Колесо жизни</span>
-    <div class="section-title">Как ты оцениваешь разные сферы?</div>
-    <div class="section-desc">1 = полный провал, 10 = всё отлично. Оценивай по-честному — это только для тебя.</div>
+<div class="page" id="p3">
+  <div class="s-head">
+    <span class="s-tag">Блок 3 / 7 &middot; Работа</span>
+    <div class="s-title">Работа и карьера</div>
+    <div class="s-desc">Чем подробнее — тем конкретнее будет программа.</div>
   </div>
-  <div id="wheel-qs"></div>
-  <div class="btn-group">
-    <button class="btn btn-secondary" onclick="goTo(2)">← Назад</button>
-    <button class="btn btn-primary" onclick="goTo(4)">Далее →</button>
-  </div>
+  <div class="qb"><div class="qt"><span class="qn">21.</span> Чем занимаешься — должность, сфера, тип компании?</div><textarea name="q21" placeholder="Руководитель / продажник / предприниматель в сфере..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">22.</span> Что тебя заряжает в работе — когда думаешь «вот это моё»?</div><textarea name="q22" placeholder="Больше всего люблю когда..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">23.</span> Что больше всего бесит или истощает?</div><textarea name="q23" placeholder="Готов выть от..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">24.</span> Каким видишь себя профессионально через 2–3 года?</div><div class="qhint">Позиция, тип занятости, сфера, доход — конкретно</div><textarea name="q24" placeholder="Через 3 года хочу..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">25.</span> Какой навык или компетенцию хочешь освоить в первую очередь?</div><textarea name="q25" placeholder="Первое что хочу прокачать — это..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">26.</span> Как работаешь лучше — один или в команде?</div><div class="radio-g"><label class="ri"><input type="radio" name="q26" value="solo"> Один — тишина и полный фокус</label><label class="ri"><input type="radio" name="q26" value="team"> В команде — от людей заряжаюсь</label><label class="ri"><input type="radio" name="q26" value="both"> Зависит от задачи</label></div></div>
+  <div class="qb"><div class="qt"><span class="qn">27.</span> Есть идея своего проекта или бизнеса — пусть в зачатке?</div><textarea name="q27" placeholder="Да / нет / есть мысль — опиши..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">28.</span> Как умеешь продавать себя, договариваться, убеждать? Где слабое место?</div><textarea name="q28" placeholder="Переговоры у меня... Слабое место..."></textarea></div>
+  <div class="btn-g"><button class="btn btn-s" onclick="go(2)">&#8592; Назад</button><button class="btn btn-p" onclick="go(4)">Далее &#8594;</button></div>
 </div>
 
-<!-- PAGE 4: Work -->
-<div class="page" id="page-4">
-  <div class="section-header">
-    <span class="section-tag">Блок 3 / 7 · Работа</span>
-    <div class="section-title">Работа и карьера</div>
-    <div class="section-desc">Отвечай в свободной форме — чем подробнее, тем точнее будет программа.</div>
+<div class="page" id="p4">
+  <div class="s-head">
+    <span class="s-tag">Блок 4 / 7 &middot; Здоровье</span>
+    <div class="s-title">Здоровье и образ жизни</div>
+    <div class="s-desc">Честные ответы важнее правильных.</div>
   </div>
-
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">31.</span> Чем занимаешься? Должность, сфера, тип компании.</div>
-    <textarea name="q31" placeholder="Руководитель отдела в IT / продажник / предприниматель..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">32.</span> Что в работе заряжает — то что делаешь и думаешь «вот это моё»?</div>
-    <textarea name="q32" placeholder="Что приносит кайф и энергию..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">33.</span> Что бесит или истощает? Что хотел бы убрать из рабочей жизни?</div>
-    <textarea name="q33" placeholder="Рутина, люди, процессы, окружение..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">34.</span> Каким видишь себя профессионально через 2–3 года? Что должно измениться?</div>
-    <textarea name="q34" placeholder="Позиция, доход, тип занятости, отрасль..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">35.</span> Какой навык или компетенцию хочешь освоить в первую очередь?</div>
-    <textarea name="q35" placeholder="Технический, управленческий, коммуникационный..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">36.</span> Насколько доволен своим уровнем влияния и автономии на работе? (1–10)</div>
-    <div class="slider-val" id="q36v">5</div>
-    <input type="range" name="q36" min="1" max="10" value="5" oninput="document.getElementById('q36v').textContent=this.value">
-    <div class="slider-lbls"><span>1 — никакого влияния</span><span>10 — полная автономия</span></div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">37.</span> Как работаешь лучше?</div>
-    <div class="radio-group">
-      <label class="radio-item"><input type="radio" name="q37" value="solo"> Один — люблю тишину и фокус</label>
-      <label class="radio-item"><input type="radio" name="q37" value="team"> В команде — от людей заряжаюсь</label>
-      <label class="radio-item"><input type="radio" name="q37" value="both"> Зависит от задачи</label>
-    </div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">38.</span> Есть ли идея своего проекта или бизнеса — пусть даже в зачатке?</div>
-    <textarea name="q38" placeholder="Да / нет / есть идея — опиши..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">39.</span> Как оцениваешь своё умение продавать себя, договариваться, вести переговоры? (1–10)</div>
-    <div class="slider-val" id="q39v">5</div>
-    <input type="range" name="q39" min="1" max="10" value="5" oninput="document.getElementById('q39v').textContent=this.value">
-    <div class="slider-lbls"><span>1 — слабо</span><span>10 — мастерски</span></div>
-  </div>
-
-  <div class="btn-group">
-    <button class="btn btn-secondary" onclick="goTo(3)">← Назад</button>
-    <button class="btn btn-primary" onclick="goTo(5)">Далее →</button>
-  </div>
+  <div class="qb"><div class="qt"><span class="qn">29.</span> Сколько спишь и высыпаешься ли? Во сколько обычно ложишься и встаёшь?</div><textarea name="q29" placeholder="Ложусь в ~00:30, встаю в 07:30, часто не высыпаюсь..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">30.</span> Есть регулярная физическая активность? Что и как часто?</div><textarea name="q30" placeholder="Зал 2 раза в неделю / пешком / ничего / хочу но не выходит..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">31.</span> Как питаешься — есть режим или хаотично?</div><textarea name="q31" placeholder="Завтрак пропускаю / ем три раза / перехватываю на ходу..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">32.</span> Есть хронические болячки или то что периодически мешает?</div><textarea name="q32" placeholder="Спина, голова, пищеварение, тревожность / ничего особенного..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">33.</span> Когда у тебя пик энергии?</div><div class="radio-g"><label class="ri"><input type="radio" name="q33" value="morning"> Утром — с 6–10 лучший период</label><label class="ri"><input type="radio" name="q33" value="afternoon"> Днём — после обеда в топе</label><label class="ri"><input type="radio" name="q33" value="evening"> Вечером / ночью</label><label class="ri"><input type="radio" name="q33" value="unstable"> Непредсказуемо — скачет</label></div></div>
+  <div class="qb"><div class="qt"><span class="qn">34.</span> Алкоголь, сигареты, кофе — их роль в жизни?</div><textarea name="q34" placeholder="Кофе 2 чашки / не курю / алкоголь по праздникам..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">35.</span> Как снимаешь стресс? Что помогает перезагрузиться?</div><textarea name="q35" placeholder="Иду ... / смотрю ... / ничего не помогает..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">36.</span> Когда последний раз делал нормальный чекап здоровья? Есть что отложенное?</div><textarea name="q36" placeholder="Давно / год назад / хочу проверить..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">37.</span> Если бы нужно было изменить ОДНО в образе жизни — что бы это было?</div><textarea name="q37" placeholder="Первое что поменял бы — это..."></textarea></div>
+  <div class="btn-g"><button class="btn btn-s" onclick="go(3)">&#8592; Назад</button><button class="btn btn-p" onclick="go(5)">Далее &#8594;</button></div>
 </div>
 
-<!-- PAGE 5: Health -->
-<div class="page" id="page-5">
-  <div class="section-header">
-    <span class="section-tag">Блок 4 / 7 · Здоровье</span>
-    <div class="section-title">Здоровье и образ жизни</div>
-    <div class="section-desc">Честные ответы — основа хорошей программы.</div>
+<div class="page" id="p5">
+  <div class="s-head">
+    <span class="s-tag">Блок 5 / 7 &middot; Финансы</span>
+    <div class="s-title">Деньги</div>
   </div>
-
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">40.</span> Во сколько обычно ложишься и встаёшь? Хватает ли сна?</div>
-    <textarea name="q40" placeholder="Ложусь в 00:30, встаю в 07:30, часто не высыпаюсь..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">41.</span> Есть ли регулярная физическая активность? Что и как часто?</div>
-    <textarea name="q41" placeholder="Зал 2 раза в неделю / пешком / ничего..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">42.</span> Как питаешься — есть режим или хаотично?</div>
-    <textarea name="q42" placeholder="Трижды в день нормально / ем что попало / переедаю / пропускаю..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">43.</span> Есть хронические болячки или то что периодически мешает?</div>
-    <textarea name="q43" placeholder="Спина, голова, пищеварение, давление, тревожность, ничего..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">44.</span> Когда у тебя пик энергии, а когда провал?</div>
-    <div class="radio-group">
-      <label class="radio-item"><input type="radio" name="q44" value="morning"> Утренний — с 6–10 утра в топе</label>
-      <label class="radio-item"><input type="radio" name="q44" value="afternoon"> Дневной — разгоняюсь после обеда</label>
-      <label class="radio-item"><input type="radio" name="q44" value="evening"> Вечерний — в ночь всё лучше</label>
-      <label class="radio-item"><input type="radio" name="q44" value="unstable"> Непредсказуемо — скачет</label>
-    </div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">45.</span> Воды в день — сколько примерно?</div>
-    <div class="radio-group">
-      <label class="radio-item"><input type="radio" name="q45" value="less1"> Меньше 1 л</label>
-      <label class="radio-item"><input type="radio" name="q45" value="1to2"> 1–2 л</label>
-      <label class="radio-item"><input type="radio" name="q45" value="more2"> Больше 2 л</label>
-      <label class="radio-item"><input type="radio" name="q45" value="dontcount"> Не слежу</label>
-    </div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">46.</span> Алкоголь, сигареты, кофе — их роль в твоей жизни?</div>
-    <textarea name="q46" placeholder="Кофе 2 раза в день / не курю / алкоголь по праздникам..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">47.</span> Есть ли у тебя способ снимать стресс? Что помогает перезагрузиться?</div>
-    <textarea name="q47" placeholder="Спорт, игры, прогулки, музыка, видео, ничего конкретного..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">48.</span> Когда последний раз делал чекап здоровья? Есть что отложенное?</div>
-    <textarea name="q48" placeholder="Никогда / год назад / на прошлой неделе / хочу сдать анализы но..."></textarea>
-  </div>
-
-  <div class="btn-group">
-    <button class="btn btn-secondary" onclick="goTo(4)">← Назад</button>
-    <button class="btn btn-primary" onclick="goTo(6)">Далее →</button>
-  </div>
+  <div class="qb"><div class="qt"><span class="qn">38.</span> Насколько доволен текущим доходом? Что конкретно хочешь изменить?</div><textarea name="q38" placeholder="Устраивает / хочу в два раза больше / конкретная цифра к дате..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">39.</span> Как управляешь деньгами — есть система или хаос?</div><div class="radio-g"><label class="ri"><input type="radio" name="q39" value="system"> Есть система — слежу регулярно</label><label class="ri"><input type="radio" name="q39" value="partial"> Частично — что-то контролирую</label><label class="ri"><input type="radio" name="q39" value="chaos"> Трачу и смотрю что осталось</label></div></div>
+  <div class="qb"><div class="qt"><span class="qn">40.</span> Инвестируешь? Если да — во что? Если нет — почему?</div><textarea name="q40" placeholder="Акции, крипта, недвижимость / нет потому что..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">41.</span> Финансовая подушка — есть? На сколько месяцев?</div><div class="radio-g"><label class="ri"><input type="radio" name="q41" value="none"> Нет — от зарплаты до зарплаты</label><label class="ri"><input type="radio" name="q41" value="1to3"> 1–3 месяца</label><label class="ri"><input type="radio" name="q41" value="3to6"> 3–6 месяцев</label><label class="ri"><input type="radio" name="q41" value="more6"> 6+ месяцев</label></div></div>
+  <div class="qb"><div class="qt"><span class="qn">42.</span> Какая главная финансовая цель на ближайший год?</div><textarea name="q42" placeholder="Накопить / купить / выплатить / запустить..."></textarea></div>
+  <div class="btn-g"><button class="btn btn-s" onclick="go(4)">&#8592; Назад</button><button class="btn btn-p" onclick="go(6)">Далее &#8594;</button></div>
 </div>
 
-<!-- PAGE 6: Finance & Relations -->
-<div class="page" id="page-6">
-  <div class="section-header">
-    <span class="section-tag">Блок 5–6 / 7 · Финансы и Отношения</span>
-    <div class="section-title">Деньги и люди вокруг тебя</div>
+<div class="page" id="p6">
+  <div class="s-head">
+    <span class="s-tag">Блок 6 / 7 &middot; Отношения</span>
+    <div class="s-title">Люди вокруг тебя</div>
   </div>
-
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">49.</span> Доволен текущим уровнем дохода? Что хотел бы изменить?</div>
-    <textarea name="q49" placeholder="Устраивает / хочу в два раза больше / конкретная цифра..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">50.</span> Есть система управления деньгами? Ведёшь бюджет?</div>
-    <div class="radio-group">
-      <label class="radio-item"><input type="radio" name="q50" value="system"> Да, есть система — слежу регулярно</label>
-      <label class="radio-item"><input type="radio" name="q50" value="partial"> Частично — что-то контролирую</label>
-      <label class="radio-item"><input type="radio" name="q50" value="chaos"> Нет — трачу и смотрю что осталось</label>
-    </div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">51.</span> Инвестируешь? Если да — во что?</div>
-    <textarea name="q51" placeholder="Акции, крипта, недвижимость, не инвестирую..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">52.</span> Финансовая подушка — есть? На сколько месяцев примерно?</div>
-    <div class="radio-group">
-      <label class="radio-item"><input type="radio" name="q52" value="none"> Нет, живу от зарплаты до зарплаты</label>
-      <label class="radio-item"><input type="radio" name="q52" value="1to3"> 1–3 месяца</label>
-      <label class="radio-item"><input type="radio" name="q52" value="3to6"> 3–6 месяцев</label>
-      <label class="radio-item"><input type="radio" name="q52" value="more6"> 6+ месяцев</label>
-    </div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">53.</span> Есть финансовая цель на ближайший год?</div>
-    <textarea name="q53" placeholder="Накопить X, купить, выплатить ипотеку, запустить проект..."></textarea>
-  </div>
-
-  <div class="divider"></div>
-
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">54.</span> Расскажи про отношения с Кариной — что хорошо, что хочется улучшить?</div>
-    <textarea name="q54" rows="4" placeholder="Как давно вместе, что ценишь, что хотел бы изменить или добавить..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">55.</span> Дети есть? Планируете?</div>
-    <textarea name="q55" placeholder="Есть / нет, планируем в таком-то году / нет планов..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">56.</span> Твой близкий круг — кто эти люди? Доволен ли качеством общения?</div>
-    <textarea name="q56" rows="3" placeholder="2–5 ближайших людей (кроме жены), насколько доволен глубиной связей..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">57.</span> Есть ментор, человек-ориентир или сообщество, которое тянет вверх?</div>
-    <div class="radio-group">
-      <label class="radio-item"><input type="radio" name="q57" value="yes"> Да, есть</label>
-      <label class="radio-item"><input type="radio" name="q57" value="partial"> Есть частично — скорее нет</label>
-      <label class="radio-item"><input type="radio" name="q57" value="no"> Нет, хочу найти</label>
-      <label class="radio-item"><input type="radio" name="q57" value="noneed"> Не считаю нужным</label>
-    </div>
-  </div>
-
-  <div class="btn-group">
-    <button class="btn btn-secondary" onclick="goTo(5)">← Назад</button>
-    <button class="btn btn-primary" onclick="goTo(7)">Далее →</button>
-  </div>
+  <div class="qb"><div class="qt"><span class="qn">43.</span> Расскажи про отношения с Кариной — что ценишь, что хотел бы улучшить или добавить?</div><textarea name="q43" rows="4" placeholder="Как давно вместе / что ценю / что хочу изменить..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">44.</span> Дети есть? Планируете?</div><textarea name="q44" placeholder="Есть / нет, планируем / нет планов..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">45.</span> Опиши свой близкий круг — 2–5 человек кроме Карины. Доволен ли качеством общения?</div><textarea name="q45" rows="3" placeholder="Кто эти люди, как часто видитесь, чего не хватает..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">46.</span> Есть ментор, человек-ориентир или сообщество которое тебя тянет вверх?</div><div class="radio-g"><label class="ri"><input type="radio" name="q46" value="yes"> Да, есть</label><label class="ri"><input type="radio" name="q46" value="partial"> Есть что-то похожее, но слабо</label><label class="ri"><input type="radio" name="q46" value="no"> Нет, хочу найти</label><label class="ri"><input type="radio" name="q46" value="noneed"> Не считаю нужным</label></div></div>
+  <div class="qb"><div class="qt"><span class="qn">47.</span> Как ты влияешь на людей вокруг — семью, коллег, друзей? Каким хочешь быть для них?</div><textarea name="q47" placeholder="Обычно для людей я... Хочу быть тем кто..."></textarea></div>
+  <div class="btn-g"><button class="btn btn-s" onclick="go(5)">&#8592; Назад</button><button class="btn btn-p" onclick="go(7)">Далее &#8594;</button></div>
 </div>
 
-<!-- PAGE 7: Values & Goals -->
-<div class="page" id="page-7">
-  <div class="section-header">
-    <span class="section-tag">Блок 7 / 7 · Ценности и цели</span>
-    <div class="section-title">Что для тебя важно</div>
-    <div class="section-desc">Финальный блок — самый важный. На основе этого строится программа.</div>
+<div class="page" id="p7">
+  <div class="s-head">
+    <span class="s-tag">Блок 7 / 7 &middot; Ценности</span>
+    <div class="s-title">Что для тебя важно</div>
+    <div class="s-desc">Финальный блок — самый важный. На нём строится программа.</div>
   </div>
-
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">58.</span> Что читаешь, смотришь, слушаешь? Каков твой информационный рацион сейчас?</div>
-    <textarea name="q58" rows="3" placeholder="Книги, подкасты, YouTube, Telegram-каналы, ничего особенного..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">59.</span> Что прямо сейчас больше всего мешает жить/работать/радоваться? Главная боль.</div>
-    <textarea name="q59" rows="3" placeholder="Что хотел бы убрать из жизни в первую очередь..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">60.</span> Каким видишь себя через год — конкретно? Что должно измениться?</div>
-    <textarea name="q60" rows="3" placeholder="Работа, доход, здоровье, отношения, навыки — что конкретно..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">61.</span> Есть привычки или ритуалы, которыми гордишься? Что уже работает?</div>
-    <textarea name="q61" placeholder="Что уже делаешь хорошо — хочу знать твои сильные стороны..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">62.</span> Выбери 3 самые важные ценности прямо сейчас (не больше 3):</div>
-    <div class="check-group" id="vals-group">
-      <label class="check-item"><input type="checkbox" name="vals" value="freedom"> Свобода и независимость</label>
-      <label class="check-item"><input type="checkbox" name="vals" value="growth"> Рост и саморазвитие</label>
-      <label class="check-item"><input type="checkbox" name="vals" value="family"> Семья и близкие</label>
-      <label class="check-item"><input type="checkbox" name="vals" value="money"> Деньги и достаток</label>
-      <label class="check-item"><input type="checkbox" name="vals" value="status"> Статус и признание</label>
-      <label class="check-item"><input type="checkbox" name="vals" value="health"> Здоровье и энергия</label>
-      <label class="check-item"><input type="checkbox" name="vals" value="impact"> Влияние и вклад в мир</label>
-      <label class="check-item"><input type="checkbox" name="vals" value="creativity"> Творчество и самовыражение</label>
-      <label class="check-item"><input type="checkbox" name="vals" value="adventure"> Приключения и новый опыт</label>
-      <label class="check-item"><input type="checkbox" name="vals" value="stability"> Стабильность и безопасность</label>
-    </div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">63.</span> Что хотел уметь, но всё время откладываешь?</div>
-    <textarea name="q63" placeholder="Язык, инструмент, навык, спорт, курс..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">64.</span> Как относишься к технологиям и ИИ?</div>
-    <div class="radio-group">
-      <label class="radio-item"><input type="radio" name="q64" value="early"> Early adopter — пробую всё новое</label>
-      <label class="radio-item"><input type="radio" name="q64" value="selective"> Избирательно — беру только нужное</label>
-      <label class="radio-item"><input type="radio" name="q64" value="skeptic"> Скептик — минимизирую</label>
-    </div>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">65.</span> Если честно — что мешает стать тем кем хочешь быть? Главное препятствие.</div>
-    <textarea name="q65" rows="3" placeholder="Время, деньги, знания, лень, страх, окружение, не знаю..."></textarea>
-  </div>
-  <div class="qblock">
-    <div class="q-text"><span class="q-num">66.</span> Что для тебя значит «стать крутым»? Как поймёшь что достиг?</div>
-    <textarea name="q66" rows="3" placeholder="Конкретные признаки — по деньгам, людям, ощущениям..."></textarea>
-  </div>
-
-  <div class="btn-group">
-    <button class="btn btn-secondary" onclick="goTo(6)">← Назад</button>
-    <button class="btn btn-primary" onclick="buildResults()">Готово — сгенерировать профиль →</button>
-  </div>
+  <div class="qb"><div class="qt"><span class="qn">48.</span> Что читаешь, смотришь, слушаешь? Каков информационный рацион сейчас?</div><textarea name="q48" placeholder="Книги / подкасты / YouTube / Telegram-каналы / ничего особенного..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">49.</span> Что прямо сейчас больше всего мешает тебе жить, работать и радоваться?</div><div class="qhint">Главная боль — та что если убрать, всё сразу стало бы лучше</div><textarea name="q49" rows="3" placeholder="Главное что мешает..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">50.</span> Каким видишь себя через год — конкретно, в деталях?</div><div class="qhint">Работа, доход, здоровье, отношения, ощущения — что изменится</div><textarea name="q50" rows="4" placeholder="Через год я хочу..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">51.</span> Есть привычки или ритуалы которыми гордишься? Что уже работает хорошо?</div><textarea name="q51" placeholder="Что уже делаю хорошо..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">52.</span> Выбери 3 самые важные ценности прямо сейчас (не больше 3):</div><div class="check-g" id="vals"><label class="ci"><input type="checkbox" name="v" value="freedom"> Свобода и независимость</label><label class="ci"><input type="checkbox" name="v" value="growth"> Рост и саморазвитие</label><label class="ci"><input type="checkbox" name="v" value="family"> Семья и близкие</label><label class="ci"><input type="checkbox" name="v" value="money"> Деньги и достаток</label><label class="ci"><input type="checkbox" name="v" value="status"> Статус и признание</label><label class="ci"><input type="checkbox" name="v" value="health"> Здоровье и энергия</label><label class="ci"><input type="checkbox" name="v" value="impact"> Влияние и вклад в мир</label><label class="ci"><input type="checkbox" name="v" value="creativity"> Творчество и самовыражение</label><label class="ci"><input type="checkbox" name="v" value="adventure"> Приключения и новый опыт</label><label class="ci"><input type="checkbox" name="v" value="stability"> Стабильность и безопасность</label></div></div>
+  <div class="qb"><div class="qt"><span class="qn">53.</span> Что хотел уметь, но всё время откладываешь?</div><textarea name="q53" placeholder="Язык, инструмент, навык, спорт, курс..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">54.</span> Если честно — что мешает стать тем кем хочешь быть? Главное препятствие.</div><textarea name="q54" rows="3" placeholder="Время / деньги / знания / лень / страх / окружение..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">55.</span> Что для тебя значит «стать крутым»? Как поймёшь что достиг?</div><div class="qhint">Конкретные признаки — по деньгам, людям, ощущениям, положению</div><textarea name="q55" rows="3" placeholder="Я пойму что стал крутым когда..."></textarea></div>
+  <div class="qb"><div class="qt"><span class="qn">56.</span> Что-то важное что не вошло — добавь здесь:</div><textarea name="q56" placeholder="Любые детали, нюансы, контекст..."></textarea></div>
+  <div class="btn-g"><button class="btn btn-s" onclick="go(6)">&#8592; Назад</button><button class="btn btn-p" onclick="build()">Готово — сгенерировать профиль &#8594;</button></div>
 </div>
 
-<!-- PAGE 8: Results -->
-<div class="page" id="page-8">
-  <div class="section-header">
-    <span class="section-tag">Готово</span>
-    <div class="section-title">Твой профиль готов</div>
-    <div class="section-desc">Скопируй результат и отправь мне в Telegram — составлю персональную программу.</div>
+<div class="page" id="p8">
+  <div class="s-head"><span class="s-tag">Готово</span><div class="s-title">Твой профиль готов</div></div>
+  <div class="tip">Нажми «Копировать» &#8594; вставь в Telegram Кардиналу &#8594; получишь персональную программу</div>
+  <div class="res-s">
+    <div class="res-t">Полные ответы — скопируй и отправь</div>
+    <div class="copy-wrap"><pre class="copy-pre" id="copy-out"></pre><button class="copy-btn" id="cbtn" onclick="doCopy()">Копировать</button></div>
   </div>
-  <div class="tip">Нажми «Копировать», потом вставь в чат с Кардиналом</div>
-  <div id="res-visual"></div>
-  <div class="res-section">
-    <div class="res-title">Полные данные — скопируй и отправь Кардиналу</div>
-    <div class="copy-block">
-      <pre class="copy-text" id="copy-area"></pre>
-      <button class="copy-btn" id="copy-btn" onclick="doCopy()">Копировать</button>
-    </div>
-  </div>
+  <p class="save-note">Если текст не помещается — отправь двумя частями</p>
 </div>
 
-</div><!-- /container -->
-
+</div>
 <script>
-// ---- Scale builder ----
-const scaleQIds = ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10',
-                   'q11','q12','q13','q14','q15','q16','q17','q18','q19','q20'];
-scaleQIds.forEach(id => {
-  const el = document.getElementById('s-'+id);
-  if (!el) return;
-  for (let v = 1; v <= 5; v++) {
-    el.innerHTML += `<div class="scale-opt">
-      <input type="radio" name="${id}" id="${id}_${v}" value="${v}">
-      <label for="${id}_${v}"><div class="sbtn">${v}</div></label>
-    </div>`;
-  }
-});
-
-// ---- Wheel of life ----
-const wheels = [
-  {id:'w_career', label:'Карьера и работа', emoji:'💼'},
-  {id:'w_finance', label:'Финансы', emoji:'💰'},
-  {id:'w_health', label:'Физическое здоровье', emoji:'🏃'},
-  {id:'w_energy', label:'Энергия и самочувствие', emoji:'⚡'},
-  {id:'w_family', label:'Семья и партнёр', emoji:'❤️'},
-  {id:'w_social', label:'Друзья и социум', emoji:'👥'},
-  {id:'w_growth', label:'Личный рост', emoji:'📚'},
-  {id:'w_fun', label:'Отдых и удовольствия', emoji:'🎮'},
-  {id:'w_env', label:'Быт и окружение', emoji:'🏠'},
-  {id:'w_purpose', label:'Смысл и предназначение', emoji:'🎯'},
-];
-const wq = document.getElementById('wheel-qs');
-wheels.forEach((w, i) => {
-  const n = 21 + i;
-  wq.innerHTML += `<div class="qblock">
-    <div class="q-text"><span class="q-num">${n}.</span> ${w.emoji} ${w.label}</div>
-    <div class="slider-val" id="${w.id}-v">5</div>
-    <input type="range" name="${w.id}" min="1" max="10" value="5" oninput="document.getElementById('${w.id}-v').textContent=this.value">
-    <div class="slider-lbls"><span>1 — всё плохо</span><span>10 — всё отлично</span></div>
-  </div>`;
-});
-
-// ---- Checkboxes (max 3) ----
-document.getElementById('vals-group').addEventListener('change', function(e) {
-  if (e.target.type !== 'checkbox') return;
-  const checked = document.querySelectorAll('#vals-group input:checked');
-  if (checked.length > 3) { e.target.checked = false; }
-  document.querySelectorAll('#vals-group .check-item').forEach(el => {
-    el.classList.toggle('selected', el.querySelector('input').checked);
-  });
-});
-
-// ---- Radio highlight ----
-document.addEventListener('change', function(e) {
-  if (e.target.type !== 'radio') return;
-  const grp = e.target.name;
-  document.querySelectorAll(`input[name="${grp}"]`).forEach(r => {
-    const item = r.closest('.radio-item');
-    if (item) item.classList.toggle('selected', r.checked);
-  });
-});
-
-// ---- Navigation ----
-const pages = document.querySelectorAll('.page');
-const sectionNames = ['Начало','Big Five (1/2)','Big Five (2/2)','Колесо жизни','Работа','Здоровье','Финансы / Отношения','Ценности','Результаты'];
-
-function goTo(n) {
-  pages.forEach(p => p.classList.remove('active'));
-  document.getElementById('page-'+n).classList.add('active');
-  window.scrollTo({top:0,behavior:'smooth'});
-  const pct = Math.round((n/8)*100);
-  document.getElementById('prog-bar').style.width = pct+'%';
-  document.getElementById('progress-text').textContent = (sectionNames[n]||'') + ' · ' + Math.round(n/8*66) + ' из 66 вопросов';
+const pages=document.querySelectorAll('.page');
+const labels=['Начало','Кто ты (1/7)','Сферы жизни (2/7)','Работа (3/7)','Здоровье (4/7)','Финансы (5/7)','Отношения (6/7)','Ценности (7/7)','Результаты'];
+function go(n){pages.forEach(p=>p.classList.remove('active'));document.getElementById('p'+n).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});document.getElementById('prog').style.width=Math.round(n/8*100)+'%';const q=Math.round(n/8*56);document.getElementById('prog-txt').textContent=(labels[n]||'')+' · вопрос ~'+q+' из 56';}
+document.getElementById('vals').addEventListener('change',function(e){if(e.target.type!=='checkbox')return;const ch=document.querySelectorAll('#vals input:checked');if(ch.length>3){e.target.checked=false;return;}document.querySelectorAll('#vals .ci').forEach(el=>el.classList.toggle('sel',el.querySelector('input').checked));});
+document.addEventListener('change',function(e){if(e.target.type!=='radio')return;const n=e.target.name;document.querySelectorAll('input[name="'+n+'"]').forEach(r=>{const ri=r.closest('.ri');if(ri)ri.classList.toggle('sel',r.checked);});});
+function txt(n){const e=document.querySelector('textarea[name="'+n+'"]');return e?e.value.trim():'';}
+function rad(n){const e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:null;}
+function chk(n){return Array.from(document.querySelectorAll('input[name="'+n+'"]:checked')).map(e=>e.value);}
+function build(){
+  const d={personality:{selfDescription:txt('q1'),passion:txt('q2'),decisionMaking:txt('q3'),reactionToCriticism:txt('q4'),introExtro:txt('q5'),structureVsFlex:txt('q6'),angersAndAdmires:txt('q7'),stressCoping:txt('q8'),riskAttitude:txt('q9'),strengthAndWeakness:txt('q10')},lifeAreas:{career:txt('q11'),finance:txt('q12'),physicalHealth:txt('q13'),energyWellbeing:txt('q14'),partnerRelation:txt('q15'),socialCircle:txt('q16'),growth:txt('q17'),restAndFun:txt('q18'),livingSpace:txt('q19'),purposeMeaning:txt('q20')},work:{role:txt('q21'),energizes:txt('q22'),frustrates:txt('q23'),in3years:txt('q24'),skillWanted:txt('q25'),workStyle:rad('q26'),businessIdea:txt('q27'),negotiationSkill:txt('q28')},health:{sleep:txt('q29'),exercise:txt('q30'),nutrition:txt('q31'),chronicIssues:txt('q32'),energyPeak:rad('q33'),substances:txt('q34'),stressRelief:txt('q35'),lastCheckup:txt('q36'),oneChangeWanted:txt('q37')},finance:{incomeFeeling:txt('q38'),budgetSystem:rad('q39'),investments:txt('q40'),cushion:rad('q41'),yearGoal:txt('q42')},relations:{partnerDynamic:txt('q43'),children:txt('q44'),closeCircle:txt('q45'),hasMentor:rad('q46'),influenceWanted:txt('q47')},valuesGoals:{mediaRation:txt('q48'),mainPain:txt('q49'),visionIn1Year:txt('q50'),proudHabits:txt('q51'),topValues:chk('v'),postponedSkill:txt('q53'),mainObstacle:txt('q54'),successDefinition:txt('q55'),extra:txt('q56')}};
+  document.getElementById('copy-out').textContent='=== ПРОФИЛЬ МАРАТА ===\n\n'+JSON.stringify(d,null,2);
+  go(8);
 }
-
-// ---- Helpers ----
-function radio(name) {
-  const el = document.querySelector(`input[name="${name}"]:checked`);
-  return el ? el.value : null;
-}
-function range(name) {
-  const el = document.querySelector(`input[type=range][name="${name}"]`);
-  return el ? +el.value : 5;
-}
-function text(name) {
-  const el = document.querySelector(`textarea[name="${name}"]`);
-  return el ? el.value.trim() : '';
-}
-function checked(name) {
-  return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(e=>e.value);
-}
-
-// ---- Big Five scoring ----
-function bigFive() {
-  const r = n => parseInt(radio(n)||'3');
-  const O = pct([r('q1'),r('q2'),r('q3'),r('q4'),r('q5')]);
-  const C = pct([r('q6'),r('q7'),r('q8'),r('q9'),r('q10')]);
-  const E = pct([r('q11'),r('q12'),r('q13'),r('q14')]);
-  const A = pct([r('q15'),r('q16'),r('q17')]);
-  // N: q18,q19 raw (high=more neurotic), q20 reversed
-  const nRaw = [r('q18'), r('q19'), 6-r('q20')];
-  const N = pct(nRaw);
-  return {O,C,E,A,N};
-}
-function pct(arr) {
-  return Math.round((arr.reduce((a,b)=>a+b,0)/arr.length - 1)/4*100);
-}
-
-// ---- Build results ----
-function buildResults() {
-  const bf = bigFive();
-  const wheelData = {};
-  wheels.forEach(w => { wheelData[w.label] = range(w.id); });
-
-  const profile = {
-    bigFive: { openness: bf.O+'%', conscientiousness: bf.C+'%', extraversion: bf.E+'%', agreeableness: bf.A+'%', neuroticism: bf.N+'%' },
-    wheelOfLife: wheelData,
-    work: {
-      role: text('q31'),
-      energizes: text('q32'),
-      frustrates: text('q33'),
-      in3years: text('q34'),
-      skillWanted: text('q35'),
-      autonomyScore: range('q36'),
-      workStyle: radio('q37'),
-      projectIdea: text('q38'),
-      negotiationScore: range('q39'),
-    },
-    health: {
-      sleep: text('q40'),
-      exercise: text('q41'),
-      nutrition: text('q42'),
-      chronicIssues: text('q43'),
-      energyPeak: radio('q44'),
-      waterIntake: radio('q45'),
-      substances: text('q46'),
-      stressRelief: text('q47'),
-      lastCheckup: text('q48'),
-    },
-    finance: {
-      incomeFeeling: text('q49'),
-      budgetSystem: radio('q50'),
-      investments: text('q51'),
-      cushion: radio('q52'),
-      financialGoal: text('q53'),
-    },
-    relations: {
-      partnerDynamic: text('q54'),
-      children: text('q55'),
-      socialCircle: text('q56'),
-      hasMentor: radio('q57'),
-    },
-    values: {
-      mediaRation: text('q58'),
-      mainPain: text('q59'),
-      visionIn1Year: text('q60'),
-      proudHabits: text('q61'),
-      topValues: checked('vals'),
-      postponedSkill: text('q63'),
-      techRelation: radio('q64'),
-      mainObstacle: text('q65'),
-      successDefinition: text('q66'),
-    }
-  };
-
-  // Visual
-  const bfLabels = {O:'Открытость',C:'Добросовестность',E:'Экстраверсия',A:'Доброжелательность',N:'Нейротизм'};
-  let vis = `<div class="res-section"><div class="res-title">Личность — Big Five</div>`;
-  Object.entries(bf).forEach(([k,v]) => {
-    const col = k==='N' ? (v>55?'var(--danger)':'var(--success)') : (v>65?'var(--success)':v>35?'var(--accent)':'var(--warning)');
-    vis += `<div style="margin-bottom:10px">
-      <div class="trait-row"><span class="trait-name">${bfLabels[k]}</span><span class="trait-score">${v}%</span></div>
-      <div class="bar-bg"><div class="bar-fill" style="width:${v}%;background:${col}"></div></div>
-    </div>`;
-  });
-  vis += `</div><div class="res-section"><div class="res-title">Колесо жизни</div>`;
-  Object.entries(wheelData).forEach(([name,val]) => {
-    const col = val>=7?'var(--success)':val>=4?'var(--warning)':'var(--danger)';
-    vis += `<div style="margin-bottom:10px">
-      <div class="trait-row"><span class="trait-name">${name}</span><span class="trait-score">${val}/10</span></div>
-      <div class="bar-bg"><div class="bar-fill" style="width:${val*10}%;background:${col}"></div></div>
-    </div>`;
-  });
-  vis += `</div>`;
-  document.getElementById('res-visual').innerHTML = vis;
-
-  const txt = '=== ПРОФИЛЬ МАРАТА ===\n\n' + JSON.stringify(profile, null, 2);
-  document.getElementById('copy-area').textContent = txt;
-  goTo(8);
-}
-
-function doCopy() {
-  const txt = document.getElementById('copy-area').textContent;
-  navigator.clipboard.writeText(txt).then(() => {
-    const btn = document.getElementById('copy-btn');
-    btn.textContent = 'Скопировано ✓';
-    btn.style.background = 'var(--success)';
-    setTimeout(() => { btn.textContent = 'Копировать'; btn.style.background = ''; }, 2500);
-  }).catch(() => {
-    document.getElementById('copy-area').select();
-  });
-}
+function doCopy(){const t=document.getElementById('copy-out').textContent;navigator.clipboard.writeText(t).then(()=>{const b=document.getElementById('cbtn');b.textContent='Скопировано ✓';b.style.background='var(--ok)';setTimeout(()=>{b.textContent='Копировать';b.style.background='';},2500);}).catch(()=>{const r=document.createElement('textarea');r.value=t;document.body.appendChild(r);r.select();document.execCommand('copy');document.body.removeChild(r);});}
 </script>
 </body>
 </html>
